@@ -1,6 +1,6 @@
 # 1. Create namespace for Pipelines
 
-`kubectl create namespace pipelines`
+<pre><code>kubectl create namespace pipelines</code></pre>
 
 # 2. Create secret for internal database
 
@@ -20,7 +20,7 @@ Then create a secret called `splink-pipelines-database` from this file:
 
 Create an external ip address called `splink-pipelines` in gcloud SDK:
 
-`gcloud compute addresses create splink-pipelines --global --ip-version IPV4`
+<pre><code>gcloud compute addresses create splink-pipelines --global --ip-version IPV4</code></pre>
 
 # 4. Configure a domain to point to the reserved ip address
 
@@ -30,7 +30,7 @@ This can be done with any domain provider. An `A record` must be configured, and
 
 Check if there is already a consent screen configured:
 
-`gcloud alpha iap oauth-brands list`
+<pre><code>gcloud alpha iap oauth-brands list</code></pre>
 
 If not, then create one:
 
@@ -77,4 +77,26 @@ Then create a secret called `pipelines-iap-client-id` from this file:
 
 # 8. Create a service account for GCS access
 
-Create a service account at [https://console.cloud.google.com/iam-admin/serviceaccounts](https://console.cloud.google.com/iam-admin/serviceaccounts).
+Create a service account with:
+
+<pre><code>gcloud alpha iam service-accounts create pipelines-gcs-sa --description="GCS access account for pipelines" --display-name="Pipelines GCS account"</code></pre>
+
+Set the necessary roles:
+
+<pre><code>gcloud beta projects add-iam-policy-binding <b>&lt;project-id&gt;</b> --member=serviceAccount:pipelines-gcs-sa@<b>&lt;project-id&gt;</b>.iam.gserviceaccount.com --role=roles/storage.admin</code></pre>
+
+Where `<project-id>` is the id of the whole Google Cloud project where the used cluster is.
+
+# 9. Create secret for GCS access
+
+Create a key for service account of GCS access:
+
+<pre><code>gcloud iam service-accounts keys create pipelines-gcs-credentials.json --iam-account=pipelines-gcs-sa@<b>&lt;project-id&gt;</b>.iam.gserviceaccount.com</code></pre>
+
+A key file will be downloaded to `pipelines-gcs-credentials.json`
+
+Create a secret from the key file:
+
+<pre><code>kubectl create secret generic -n pipelines pipelines-gcs-credentials --from-file=serviceAccountKey=pipelines-gcs-credentials.json</code></pre>
+
+`pipelines-gcs-credentials.json` file can be deleted after this.
