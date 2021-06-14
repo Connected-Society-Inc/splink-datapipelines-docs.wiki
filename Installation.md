@@ -10,11 +10,11 @@ The file should look like this:
 
 <pre><code>postgresql-password=<b>&lt;password&gt;</b>
 postgresql-postgres-password=<b>&lt;password&gt;</b>
-postgresql-replication-password=<b>&lt;password&gt;</b></pre></code>
+postgresql-replication-password=<b>&lt;password&gt;</b></code></pre>
 
 Then create a secret called `splink-pipelines-database` from this file:
 
-<pre><code>kubectl create secret generic -n pipelines database-local-info --from-env-file=<b>&lt;env-file-location&gt;</b></pre></code>
+<pre><code>kubectl create secret generic -n pipelines database-local-info --from-env-file=<b>&lt;env-file-location&gt;</b></code></pre>
 
 # 3. Reserve a global external ip address in gcp
 
@@ -28,23 +28,43 @@ This can be done with any domain provider. An `A record` must be configured, and
 
 # 5. Set up a consent screen for GCP login
 
-This can be done at [https://console.cloud.google.com/apis/credentials/consent](https://console.cloud.google.com/apis/credentials/consent)
+Check if there is already a consent screen configured:
 
-For more information check [https://cloud.google.com/iap/docs/enabling-kubernetes-howto#oauth-configure](https://cloud.google.com/iap/docs/enabling-kubernetes-howto#oauth-configure)
+`gcloud alpha iap oauth-brands list`
+
+If not, then create one:
+
+<pre><code>gcloud alpha iap oauth-brands create --application_title="Splink pipelines" --support_email=<b>&lt;support-email&gt;</b></code></pre>
+
+`<support-email>` will be shown for contact when somebody tries to login when they don't have access.
+
+The created (or already existing) brand has a `name`. This will be needed later.
+
+For more information check [https://cloud.google.com/iap/docs/programmatic-oauth-clients#configuring_consent_screen](https://cloud.google.com/iap/docs/programmatic-oauth-clients#configuring_consent_screen)
 
 # 6. Create an IAP oauth credential
 
-Create an `OAuth client ID` at [https://console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials). Set Application type as `Web application`. Name can be anything.
+To create an Oauth client ID issue the following command:
 
-Set an authorized redirect URI to <pre><code>https://iap.googleapis.com/v1/oauth/clientIds/<b>&lt;CLIENT_ID&gt;</b>:handleRedirect</code></pre>
+<pre><code>gcloud alpha iap oauth-clients create <b>&lt;brand-name&gt;</b> --display_name=<b>&lt;<client-display-name>&gt;</b></code></pre>
 
-Download the corresponding JSON.
+`<brand-name>` is the name of the brand from the previous step. `<client-display-name>` can be anything which describes this client properly, e.g. `iap-client-id`.
 
-Remember for `client id` and `client secret`
+Remember name and secret from the output of the previous command. <b>Name and display name are two different properties!</b>
+
+Replace `<oauth-client-name>` with the name in this small this small script, and run it:
+
+<pre><code>oauth_name=<b>&lt;<oauth-client-name>&gt;</b>
+client_id=$(echo "$oauth_name" | sed 's/^.*\/identityAwareProxyClients\/\([^\/]\+\)$/\1/')
+echo "{\"web\":{\"client_id\":\"$client_id\"}}" > iap-client-secret.json
+echo "client id: $client_id"
+</code></pre>
+
+This script will create an `iap-client-secret.json` file, which is needed for cli later. Remember client id from the output.
 
 # 7. Create a secret with IAP oauth credentials.
 
-Create an env file with two keys: `client_id` and `client_secret`. These should have the same values as int the previous step `client id` and `client secret` respectively.
+Create an env file with two keys: `client_id` and `client_secret`. These should have the same values as int the previous step `client id` and `secret` respectively.
 
 The file should look like this:
 
@@ -54,3 +74,7 @@ client_secret=<b>&lt;iap-client-secret&gt;</b></pre></code>
 Then create a secret called `pipelines-iap-client-id` from this file:
 
 <pre><code>kubectl create secret generic -n pipelines pipelines-iap-client-id --from-env-file=<b>&lt;env-file-location&gt;</b></pre></code>
+
+# 8. Create a service account for GCS access
+
+Create a service account at [https://console.cloud.google.com/iam-admin/serviceaccounts](https://console.cloud.google.com/iam-admin/serviceaccounts).
