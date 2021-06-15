@@ -129,4 +129,4 @@ docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/
 
 Replace `<container-registry>` and `<project-id>` with the proper values, and issue this Helm command:
 
-<pre><code>helm install splink-poc helm/splink-poc --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b></code></pre>
+<pre><code>helm install splink-poc splink-pipelines.tgz --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b></code></pre>
