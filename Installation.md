@@ -100,3 +100,22 @@ Create a secret from the key file:
 <pre><code>kubectl create secret generic -n pipelines pipelines-gcs-credentials --from-file=serviceAccountKey=pipelines-gcs-credentials.json</code></pre>
 
 `pipelines-gcs-credentials.json` file can be deleted after this.
+
+# 10. Upload images to a container registry
+
+There are four options currently:
+
+* gcr.io
+* asia.gcr.io
+* eu.gcr.io
+* us.gcr.io
+
+Load images from the gzipped image tarball.
+
+<pre><code>docker load -i pipelines-images.tar.gz</code></pre>
+
+Then tag it according to the chosen option and the project id used for the cluster:
+
+<pre><code>CONTAINER_REGISTRY=<b>&lt;container-registry&gt;</b>
+PROJECT_ID=<b>&lt;project-id&gt;</b>
+docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/docker tag \\1:latest $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest/" | xargs -d\\n -L 1 bash -xc</pre></code>
