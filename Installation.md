@@ -124,3 +124,9 @@ Then tag and push images it according to the chosen option and the project id us
 <pre><code>CONTAINER_REGISTRY=<b>&lt;container-registry&gt;</b>
 PROJECT_ID=<b>&lt;project-id&gt;</b>
 docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/docker tag \\1:latest $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest; docker push $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest/" | xargs -d\\n -L 1 bash -c</pre></code>
+
+# 11. Install Pipelines with Helm
+
+Replace `<container-registry>` and `<project-id>` with the proper values, and issue this Helm command:
+
+<pre><code>helm install splink-poc helm/splink-poc --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b></code></pre>
