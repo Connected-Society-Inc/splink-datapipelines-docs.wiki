@@ -46,7 +46,7 @@ For more information check [https://cloud.google.com/iap/docs/programmatic-oauth
 
 To create an Oauth client ID issue the following command:
 
-<pre><code>gcloud alpha iap oauth-clients create <b>&lt;brand-name&gt;</b> --display_name=<b>&lt;<client-display-name>&gt;</b></code></pre>
+<pre><code>gcloud alpha iap oauth-clients create <b>&lt;brand-name&gt;</b> --display_name=<b>&lt;client-display-name&gt;</b></code></pre>
 
 `<brand-name>` is the name of the brand from the previous step. `<client-display-name>` can be anything which describes this client properly, e.g. `iap-client-id`.
 
@@ -54,7 +54,7 @@ Remember name and secret from the output of the previous command. <b>Name and di
 
 Replace `<oauth-client-name>` with the name in this small this small script, and run it:
 
-<pre><code>oauth_name=<b>&lt;<oauth-client-name>&gt;</b>
+<pre><code>oauth_name=<b>&lt;oauth-client-name&gt;</b>
 client_id=$(echo "$oauth_name" | sed 's/^.*\/identityAwareProxyClients\/\([^\/]\+\)$/\1/')
 echo "{\"web\":{\"client_id\":\"$client_id\"}}" > iap-client-secret.json
 echo "client id: $client_id"
