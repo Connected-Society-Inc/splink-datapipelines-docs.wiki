@@ -114,8 +114,13 @@ Load images from the gzipped image tarball.
 
 <pre><code>docker load -i pipelines-images.tar.gz</code></pre>
 
-Then tag it according to the chosen option and the project id used for the cluster:
+Make sure that it's possible to push images to Google Cloud registry. Authentication can be configured according to [https://cloud.google.com/container-registry/docs/advanced-authentication#gcloud-helper](https://cloud.google.com/container-registry/docs/advanced-authentication#gcloud-helper):
+
+<pre><code>gcloud auth login
+gcloud auth configure-docker</code></pre>
+
+Then tag and push images it according to the chosen option and the project id used for the cluster:
 
 <pre><code>CONTAINER_REGISTRY=<b>&lt;container-registry&gt;</b>
 PROJECT_ID=<b>&lt;project-id&gt;</b>
-docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/docker tag \\1:latest $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest/" | xargs -d\\n -L 1 bash -xc</pre></code>
+docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/docker tag \\1:latest $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest; docker push $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest/" | xargs -d\\n -L 1 bash -c</pre></code>
