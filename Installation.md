@@ -106,6 +106,22 @@ Create a secret from the key file:
 
 `pipelines-gcs-credentials.json` file can be deleted after this.
 
+# 11. Create secret for Github access
+
+First, an SSH key must be generated for a Github account which has the necessary credentials:
+
+<pre><code>ssh-keygen -t rsa -b 4096 -C "&lt;github-account-email-address&gt;"</code></pre>
+
+**Do not set a passphrase!**
+
+Add the generated key to Github according to [https://docs.github.com/en/github/authenticating-to-github/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account](https://docs.github.com/en/github/authenticating-to-github/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account).
+
+Then create a secret with the created key:
+
+<pre><code>kubectl create secret generic -n argo-workflows github-key --from-file=id_rsa=&lt;private-ssh-key&gt;</code></pre>
+
+> Private key is usually the one which doesn't have an extension!
+
 # 11. Upload images to a container registry
 
 There are four options currently:
