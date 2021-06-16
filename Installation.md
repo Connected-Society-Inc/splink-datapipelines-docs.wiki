@@ -4,7 +4,8 @@ Download `splink-pipelines-cli.tar.gz`, `pipelines-images.tar.gz`, and `splink-p
 
 # 2. Create namespace for Pipelines
 
-<pre><code>kubectl create namespace pipelines</code></pre>
+<pre><code>kubectl create namespace pipelines
+kubectl create namespace argo-workflows</code></pre>
 
 # 3. Create secret for internal database
 
@@ -101,7 +102,7 @@ A key file will be downloaded to `pipelines-gcs-credentials.json`
 
 Create a secret from the key file:
 
-<pre><code>kubectl create secret generic -n pipelines pipelines-gcs-credentials --from-file=serviceAccountKey=pipelines-gcs-credentials.json</code></pre>
+<pre><code>kubectl create secret generic -n argo-workflows pipelines-gcs-credentials --from-file=serviceAccountKey=pipelines-gcs-credentials.json</code></pre>
 
 `pipelines-gcs-credentials.json` file can be deleted after this.
 
