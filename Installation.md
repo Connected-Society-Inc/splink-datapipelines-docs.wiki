@@ -24,7 +24,7 @@ Create an external ip address called `splink-pipelines` in gcloud SDK:
 
 # 4. Configure a domain to point to the reserved ip address
 
-This can be done with any domain provider. An `A record` must be configured, and not a CNAME.
+This can be done with any domain provider. An `A record` must be configured, and not a CNAME. The domain name will be needed for installation with Helm.
 
 # 5. Set up a consent screen for GCP login
 
@@ -127,6 +127,6 @@ docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/
 
 # 11. Install Pipelines with Helm
 
-Replace `<container-registry>` and `<project-id>` with the proper values, and issue this Helm command:
+Replace `<container-registry>`, `<project-id>` and `<domain>` with the proper values, and issue this Helm command:
 
-<pre><code>helm install splink-poc splink-pipelines.tgz --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b></code></pre>
+<pre><code>helm install splink-poc splink-pipelines.tgz --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b> --set domain=<b>&lt;domain&gt;</b></code></pre>
