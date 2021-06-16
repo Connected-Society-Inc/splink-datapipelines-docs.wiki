@@ -1,8 +1,12 @@
-# 1. Create namespace for Pipelines
+# 1. Download Pipelines artifacts
+
+Download `splink-pipelines-cli.tar.gz`, `pipelines-images.tar.gz`, and `splink-pipelines-1.0.0.tgz` files from the given GCS bucket. Store them in a folder, and set the working directory to that folder.
+
+# 2. Create namespace for Pipelines
 
 <pre><code>kubectl create namespace pipelines</code></pre>
 
-# 2. Create secret for internal database
+# 3. Create secret for internal database
 
 Create an env file with three keys: `postgresql-password`, `postgresql-postgres-password` and `postgresql-replication-password`. These are passwords for a custom user, superuser and replication user for internal PostgreSQL database. Please choose a hard and different passwords for these.
 
@@ -16,17 +20,17 @@ Then create a secret called `splink-pipelines-database` from this file:
 
 <pre><code>kubectl create secret generic -n pipelines splink-pipelines-database --from-env-file=<b>&lt;env-file-location&gt;</b></code></pre>
 
-# 3. Reserve a global external ip address in gcp
+# 4. Reserve a global external ip address in gcp
 
 Create an external ip address called `splink-pipelines` in gcloud SDK:
 
 <pre><code>gcloud compute addresses create splink-pipelines --global --ip-version IPV4</code></pre>
 
-# 4. Configure a domain to point to the reserved ip address
+# 5. Configure a domain to point to the reserved ip address
 
 This can be done with any domain provider. An `A record` must be configured, and not a CNAME. The domain name will be needed for installation with Helm.
 
-# 5. Set up a consent screen for GCP login
+# 6. Set up a consent screen for GCP login
 
 Check if there is already a consent screen configured:
 
@@ -42,7 +46,7 @@ The created (or already existing) brand has a `name`. This will be needed later.
 
 For more information check [https://cloud.google.com/iap/docs/programmatic-oauth-clients#configuring_consent_screen](https://cloud.google.com/iap/docs/programmatic-oauth-clients#configuring_consent_screen)
 
-# 6. Create an IAP oauth credential
+# 7. Create an IAP oauth credential
 
 To create an Oauth client ID issue the following command:
 
@@ -62,7 +66,7 @@ echo "client id: $client_id"
 
 This script will create an `iap-client-secret.json` file, which is needed for cli later. Remember client id from the output.
 
-# 7. Create a secret with IAP oauth credentials.
+# 8. Create a secret with IAP oauth credentials.
 
 Create an env file with two keys: `client_id` and `client_secret`. These should have the same values as int the previous step `client id` and `secret` respectively.
 
@@ -75,7 +79,7 @@ Then create a secret called `pipelines-iap-client-id` from this file:
 
 <pre><code>kubectl create secret generic -n pipelines pipelines-iap-client-id --from-env-file=<b>&lt;env-file-location&gt;</b></pre></code>
 
-# 8. Create a service account for GCS access
+# 9. Create a service account for GCS access
 
 Create a service account with:
 
@@ -87,7 +91,7 @@ Set the necessary roles:
 
 Where `<project-id>` is the id of the whole Google Cloud project where the used cluster is.
 
-# 9. Create secret for GCS access
+# 10. Create secret for GCS access
 
 Create a key for service account of GCS access:
 
@@ -101,7 +105,7 @@ Create a secret from the key file:
 
 `pipelines-gcs-credentials.json` file can be deleted after this.
 
-# 10. Upload images to a container registry
+# 11. Upload images to a container registry
 
 There are four options currently:
 
@@ -125,10 +129,20 @@ Then tag and push images it according to the chosen option and the project id us
 PROJECT_ID=<b>&lt;project-id&gt;</b>
 docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/docker tag \\1:latest $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest; docker push $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest/" | xargs -d\\n -L 1 bash -c</pre></code>
 
-# 11. Install Pipelines with Helm
+# 12. Install Pipelines with Helm
 
 Replace `<container-registry>`, `<project-id>` and `<domain>` with the proper values, and issue this Helm command:
 
 <pre><code>helm install splink-poc splink-pipelines-1.0.0.tgz --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b> --set domain=<b>&lt;domain&gt;</b></code></pre>
 
 > A managed certificate will be created for the given domain. This can take even 1 hour! Pipelines won't be accessible until then. The certificate's status can be checked with `kubectl describe ManagedCertificate -n pipelines splink-poc-managed-cert`
+
+# 13. Create an OAuth Client ID for CLI access
+
+Go to Google Cloud's Credentials page at [https://console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials). Create a new Oauth Client ID credential. Set **Application type** to `Desktop app`. Set **name** to `splink-pipelines-cli`. Click **OK** on the popup, then download the credential's JSON by clicking the download button int line of the created credential. Save it, rename it to `cli-client-secret.json` and move to the working directory.
+
+# 14. Extract package of CLI
+
+Extract `splink-pipelines-cli.tar.gz` to the working directory with:
+
+<pre><code>tar -xzf splink-pipelines-cli.tar.gz</code></pre>
