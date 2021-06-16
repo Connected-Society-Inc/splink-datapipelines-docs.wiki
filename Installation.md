@@ -122,7 +122,7 @@ Then create a secret with the created key:
 
 > Private key is usually the one which doesn't have an extension!
 
-# 11. Upload images to a container registry
+# 12. Upload images to a container registry
 
 There are four options currently:
 
@@ -146,7 +146,7 @@ Then tag and push images it according to the chosen option and the project id us
 PROJECT_ID=<b>&lt;project-id&gt;</b>
 docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/docker tag \\1:latest $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest; docker push $CONTAINER_REGISTRY\\/$PROJECT_ID\\/\\1:latest/" | xargs -d\\n -L 1 bash -c</pre></code>
 
-# 12. Install Pipelines with Helm
+# 13. Install Pipelines with Helm
 
 Replace `<container-registry>`, `<project-id>` and `<domain>` with the proper values, and issue this Helm command:
 
@@ -154,11 +154,11 @@ Replace `<container-registry>`, `<project-id>` and `<domain>` with the proper va
 
 > A managed certificate will be created for the given domain. This can take even 1 hour! Pipelines won't be accessible until then. The certificate's status can be checked with `kubectl describe ManagedCertificate -n pipelines splink-poc-managed-cert`
 
-# 13. Create an OAuth Client ID for CLI access
+# 14. Create an OAuth Client ID for CLI access
 
 Go to Google Cloud's Credentials page at [https://console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials). Create a new Oauth Client ID credential. Set **Application type** to `Desktop app`. Set **name** to `splink-pipelines-cli`. Click **OK** on the popup, then download the credential's JSON by clicking the download button int line of the created credential. Save it, rename it to `cli-client-secret.json` and move to the working directory.
 
-# 14. Extract package of CLI
+# 15. Extract package of CLI
 
 Extract `splink-pipelines-cli.tar.gz` to the working directory with:
 
