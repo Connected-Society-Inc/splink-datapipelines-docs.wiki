@@ -130,3 +130,5 @@ docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/
 Replace `<container-registry>`, `<project-id>` and `<domain>` with the proper values, and issue this Helm command:
 
 <pre><code>helm install splink-poc splink-pipelines.tgz --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b> --set domain=<b>&lt;domain&gt;</b></code></pre>
+
+> A managed certificate will be created for the given domain. This can take even 1 hour! Pipelines won't be accessible until then. The certificate's status can be checked with `kubectl describe ManagedCertificate -n pipelines splink-poc-managed-cert`
