@@ -14,7 +14,7 @@ postgresql-replication-password=<b>&lt;password&gt;</b></code></pre>
 
 Then create a secret called `splink-pipelines-database` from this file:
 
-<pre><code>kubectl create secret generic -n pipelines database-local-info --from-env-file=<b>&lt;env-file-location&gt;</b></code></pre>
+<pre><code>kubectl create secret generic -n pipelines splink-pipelines-database --from-env-file=<b>&lt;env-file-location&gt;</b></code></pre>
 
 # 3. Reserve a global external ip address in gcp
 
