@@ -102,7 +102,8 @@ A key file will be downloaded to `pipelines-gcs-credentials.json`
 
 Create a secret from the key file:
 
-<pre><code>kubectl create secret generic -n argo-workflows pipelines-gcs-credentials --from-file=serviceAccountKey=pipelines-gcs-credentials.json</code></pre>
+<pre><code>kubectl create secret generic -n argo-workflows pipelines-gcs-credentials --from-file=serviceAccountKey=pipelines-gcs-credentials.json
+kubectl create secret generic -n pipelines pipelines-gcs-credentials --from-file=serviceAccountKey=pipelines-gcs-credentials.json</code></pre>
 
 `pipelines-gcs-credentials.json` file can be deleted after this.
 
