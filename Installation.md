@@ -1,6 +1,6 @@
 # 1. Download Pipelines artifacts
 
-Download `splink-pipelines-cli.tar.gz`, `pipelines-images.tar.gz`, and `splink-pipelines-1.0.0.tgz` files from the given GCS bucket. Store them in a folder, and set the working directory to that folder.
+Download `splink-pipelines-cli-<version>.tar.gz`, `pipelines-images-<version>.tar.gz`, and `splink-pipelines-<version>.tgz` files from the given GCS bucket. Store them in a folder, and set the working directory to that folder.
 
 # 2. Create namespace for Pipelines
 
@@ -133,7 +133,7 @@ There are four options currently:
 
 Load images from the gzipped image tarball.
 
-<pre><code>docker load -i pipelines-images.tar.gz</code></pre>
+<pre><code>docker load -i pipelines-images-<b>&ltversion>&gt;</b>.tar.gz</code></pre>
 
 Make sure that it's possible to push images to Google Cloud registry. Authentication can be configured according to [https://cloud.google.com/container-registry/docs/advanced-authentication#gcloud-helper](https://cloud.google.com/container-registry/docs/advanced-authentication#gcloud-helper):
 
@@ -150,7 +150,7 @@ docker images | awk '{ print $1 }' | grep -e '^pipelines-' | sed -e "s/^\(.*\)$/
 
 Replace `<container-registry>`, `<project-id>` and `<domain>` with the proper values, and issue this Helm command:
 
-<pre><code>helm install splink-pipelines splink-pipelines-1.0.0.tgz --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b> --set domain=<b>&lt;domain&gt;</b></code></pre>
+<pre><code>helm install splink-pipelines splink-pipelines-<b>&lt;version&gt;</b>.tgz --namespace pipelines --set global.registry.url=<b>&lt;container-registry&gt;</b> --set imageCredentials.repoPath=<b>&lt;project-id&gt;</b> --set domain=<b>&lt;domain&gt;</b></code></pre>
 
 > A managed certificate will be created for the given domain. This can take even 1 hour! Pipelines won't be accessible until then. The certificate's status can be checked with `kubectl describe ManagedCertificate -n pipelines splink-poc-managed-cert`
 
@@ -160,6 +160,6 @@ Go to Google Cloud's Credentials page at [https://console.cloud.google.com/apis/
 
 # 15. Extract package of CLI
 
-Extract `splink-pipelines-cli.tar.gz` to the working directory with:
+Extract `splink-pipelines-cli-<version>.tar.gz` to the working directory with:
 
-<pre><code>tar -xzf splink-pipelines-cli.tar.gz</code></pre>
+<pre><code>tar -xzf splink-pipelines-cli-<b>&lt;version&gt;</b>.tar.gz</code></pre>
